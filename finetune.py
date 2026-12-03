@@ -60,3 +60,16 @@ cols = ["premise", "hypothesis", "label"]
 train_tok = train.map(tokenize, batched=True, remove_columns=cols)
 dev_tok = dev.map(tokenize, batched=True, remove_columns=cols)
 test_tok = test.map(tokenize, batched=True, remove_columns=cols)
+
+# apply LoRA (low rank adaptation)
+lora = LoraConfig(
+    task_type=TaskType.SEQ_CLS,
+    r=16,
+    lora_alpha=32,
+    lora_dropout=0.05,
+    target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
+                    "gate_proj", "up_proj", "down_proj"],
+    modules_to_save=["score"],  # train the new 3-label head fully
+)
+model = get_peft_model(model, lora)
+model.print_trainable_parameters()
