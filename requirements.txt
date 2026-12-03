@@ -1,0 +1,7 @@
+torch
+transformers>=4.56
+peft
+datasets
+accelerate
+scikit-learn
+pandas
