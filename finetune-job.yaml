@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ohaggado-task8-finetune
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: finetune
+          image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+          workingDir: /data
+          env:
+            - name: HF_HOME
+              value: /data/hf_cache          # model + dataset downloads stay on the PVC
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+              apt-get update -qq && apt-get install -y -qq git > /dev/null
+              if [ ! -d aiea-finetuning-task8 ]; then
+                git clone https://github.com/ohaggado/aiea-finetuning-task8.git
+              fi
+              cd aiea-finetuning-task8 && git pull
+              pip install -q -r requirements.txt
+              nvidia-smi
+              python finetune.py
+          resources:
+            requests:
+              nvidia.com/gpu: 1
+              cpu: "4"
+              memory: 24Gi
+            limits:
+              nvidia.com/gpu: 1
+              cpu: "4"
+              memory: 24Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ohaggado-task2
