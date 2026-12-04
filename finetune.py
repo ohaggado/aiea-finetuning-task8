@@ -33,7 +33,7 @@ test = snli["test"].filter(lambda ex: ex["label"] != -1)
 train = train.shuffle(seed=0).select(range(min(args.train_size, len(train))))
 print(f"train {len(train)}  dev {len(dev)}  test {len(test)}")
 
-# laod Qwen model
+# load Qwen model
 tokenizer = AutoTokenizer.from_pretrained(MODEL)
 if tokenizer.pad_token is None:
     tokenizer.pad_token = tokenizer.eos_token
