@@ -90,6 +90,7 @@ training_args = TrainingArguments(
     warmup_steps=100,
     lr_scheduler_type="cosine",
     bf16=use_gpu and torch.cuda.is_bf16_supported(),
+    fp16=use_gpu and not torch.cuda.is_bf16_supported(),
     logging_steps=50,
     eval_strategy="steps",
     eval_steps=500,
