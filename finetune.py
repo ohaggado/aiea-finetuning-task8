@@ -44,6 +44,7 @@ model = AutoModelForSequenceClassification.from_pretrained(
     id2label=dict(enumerate(LABELS)),
     label2id={l: i for i, l in enumerate(LABELS)},
     dtype=torch.float32,
+    use_kernels=False,
 )
 # needed to find the last real token
 model.config.pad_token_id = tokenizer.pad_token_id 
