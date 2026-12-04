@@ -9,11 +9,13 @@ spec:
       restartPolicy: Never
       containers:
         - name: finetune
-          image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+          image: pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
           workingDir: /data
           env:
             - name: HF_HOME
               value: /data/hf_cache          # model + dataset downloads stay on the PVC
+            - name: PYTHONUNBUFFERED
+              value: "1"
           command: ["/bin/bash", "-c"]
           args:
             - |
