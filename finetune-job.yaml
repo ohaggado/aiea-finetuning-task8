@@ -15,17 +15,16 @@ spec:
             - name: HF_HOME
               value: /data/hf_cache          # model + dataset downloads stay on the PVC
             - name: PYTHONUNBUFFERED
-              value: "1"
+              value: "1"                     # print logs immediately
           command: ["/bin/bash", "-c"]
           args:
             - |
               set -e
-              apt-get update -qq && apt-get install -y -qq git > /dev/null
-              if [ ! -d aiea-finetuning-task8 ]; then
-                git clone https://github.com/ohaggado/aiea-finetuning-task8.git
-              fi
-              cd aiea-finetuning-task8 && git pull
-              pip install -q -r requirements.txt
+              echo "Downloading repo from GitHub..."
+              python -c "import urllib.request, tarfile, io; tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen('https://github.com/ohaggado/aiea-finetuning-task8/archive/refs/heads/master.tar.gz').read())).extractall('/data')"
+              cd /data/aiea-finetuning-task8-master
+              echo "Installing requirements..."
+              pip install -r requirements.txt
               nvidia-smi
               python finetune.py
           resources:
